@@ -16,6 +16,7 @@ export function ScrollFrameHero() {
     let targetFrame = 0;
     let shownFrame = -1;
     let raf = 0;
+    let renderRaf = 0;
     const images: (HTMLImageElement | null)[] = Array(FRAME_COUNT).fill(null);
     const requests: (Promise<void> | null)[] = Array(FRAME_COUNT).fill(null);
     let loadedCount = 0;
@@ -36,6 +37,7 @@ export function ScrollFrameHero() {
               setLoaded(loadedCount);
             }
             if (index === 0) setReady(true);
+            scheduleRender();
           }
           requests[index] = null;
           if (success && !cancelled) trimCache();
@@ -66,6 +68,8 @@ export function ScrollFrameHero() {
         canvas.height = pixelHeight;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
       const drawWidth = img.naturalWidth * scale;
       const drawHeight = img.naturalHeight * scale;
@@ -83,6 +87,15 @@ export function ScrollFrameHero() {
         if (ahead < FRAME_COUNT && images[ahead]) return ahead;
       }
       return -1;
+    };
+
+    const scheduleRender = () => {
+      if (renderRaf) return;
+      renderRaf = window.requestAnimationFrame(() => {
+        renderRaf = 0;
+        const available = nearestLoadedFrame(targetFrame);
+        if (available >= 0 && available !== shownFrame) draw(available);
+      });
     };
 
     const trimCache = () => {
@@ -103,14 +116,14 @@ export function ScrollFrameHero() {
     };
 
     const requestAroundTarget = () => {
-      void loadFrame(targetFrame);
+      if (!images[targetFrame]) void loadFrame(targetFrame);
       const direction = targetFrame >= lastTarget ? 1 : -1;
       lastTarget = targetFrame;
       for (let distance = 1; distance <= 7; distance++) {
         const ahead = targetFrame + direction * distance;
         const behind = targetFrame - direction * distance;
-        if (ahead >= 0 && ahead < FRAME_COUNT) void loadFrame(ahead);
-        if (behind >= 0 && behind < FRAME_COUNT && distance <= 2) void loadFrame(behind);
+        if (ahead >= 0 && ahead < FRAME_COUNT && !images[ahead]) void loadFrame(ahead);
+        if (behind >= 0 && behind < FRAME_COUNT && distance <= 2 && !images[behind]) void loadFrame(behind);
       }
       trimCache();
     };
@@ -118,26 +131,25 @@ export function ScrollFrameHero() {
     const onResize = () => {
       if (shownFrame >= 0) draw(shownFrame);
     };
-    const onScroll = () => {
+    const updateTarget = () => {
+      raf = 0;
       if (reducedMotion) return;
       const section = sectionRef.current;
       if (!section) return;
       const travel = Math.max(1, section.offsetHeight - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / travel));
       targetFrame = Math.round(progress * (FRAME_COUNT - 1));
+      scheduleRender();
       requestAroundTarget();
     };
 
-    const animate = () => {
-      const available = nearestLoadedFrame(targetFrame);
-      if (available >= 0 && available !== shownFrame) draw(available);
-      raf = window.requestAnimationFrame(animate);
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(updateTarget);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     onScroll();
-    raf = window.requestAnimationFrame(animate);
 
     const preload = async () => {
       await loadFrame(0);
@@ -148,6 +160,7 @@ export function ScrollFrameHero() {
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(raf);
+      window.cancelAnimationFrame(renderRaf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
