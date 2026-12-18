@@ -417,11 +417,12 @@ function AppContent() {
         />
       ) : (
         <>
-          <ScrollFrameHero />
           <LiquidNavbar
             onBookClick={() => handleStartBookingViaCalendar()}
             onOpenAdmin={() => navigateAdmin(true)}
           />
+
+          <ScrollFrameHero />
 
           <main>
             {/* 1. Founder & Studio Introduction */}
