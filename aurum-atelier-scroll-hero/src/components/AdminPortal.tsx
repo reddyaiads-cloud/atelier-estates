@@ -38,6 +38,19 @@ interface AdminAccountSummary {
 
 type AdminTab = 'calendar' | 'admins';
 
+const ADMIN_API_UNAVAILABLE =
+  'The admin sign-in service is not connected. This site needs its admin server to be hosted before sign-in can work.';
+
+async function readApiJson<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) throw new Error(ADMIN_API_UNAVAILABLE);
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new Error(ADMIN_API_UNAVAILABLE);
+  }
+}
+
 export const AdminPortal: React.FC<AdminPortalProps> = ({
   calendarSlots,
   onCalendarUpdated,
@@ -46,6 +59,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [passcodeToken, setPasscodeToken] = useState<string | null>(null);
   const [currentAdmin, setCurrentAdmin] = useState<{ id: string; displayName: string } | null>(null);
   const [passcodeConfigured, setPasscodeConfigured] = useState<boolean | null>(null);
+  const [adminApiAvailable, setAdminApiAvailable] = useState<boolean | null>(null);
   const [requiresName, setRequiresName] = useState(true);
   const [adminNameInput, setAdminNameInput] = useState('');
   const [passcodeInput, setPasscodeInput] = useState('');
@@ -82,16 +96,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       try {
         const resp = await fetch('/api/admin/auth-status');
         if (!resp.ok) throw new Error('Unable to check admin status.');
-        const data = (await resp.json()) as {
+        const data = await readApiJson<{
           passcodeConfigured?: boolean;
           requiresName?: boolean;
-        };
+        }>(resp);
         if (!cancelled) {
+          setAdminApiAvailable(true);
           setPasscodeConfigured(Boolean(data.passcodeConfigured));
           setRequiresName(data.requiresName !== false);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
+          setAdminApiAvailable(false);
+          setAuthError(err instanceof Error ? err.message : ADMIN_API_UNAVAILABLE);
           setPasscodeConfigured(true);
           setRequiresName(true);
         }
@@ -148,6 +165,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   const handlePasscodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (adminApiAvailable === false) {
+      setAuthError(ADMIN_API_UNAVAILABLE);
+      return;
+    }
     setAuthError(null);
     setLoggingIn(true);
     try {
@@ -160,11 +181,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           passcode: passcodeInput,
         }),
       });
-      const data = (await resp.json()) as {
+      const data = await readApiJson<{
         sessionToken?: string;
         admin?: { id: string; displayName: string };
         error?: string;
-      };
+      }>(resp);
       if (!resp.ok || !data.sessionToken) {
         throw new Error(data.error || 'Invalid admin name or password.');
       }
@@ -438,7 +459,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
             <button
               type="submit"
-              disabled={loggingIn}
+              disabled={loggingIn || adminApiAvailable === false}
               className="w-full py-3.5 rounded-xl bg-[#C59B43] text-[#1B1410] text-sm font-bold hover:bg-[#FBF8F3] transition-colors cursor-pointer disabled:opacity-50"
             >
               {loggingIn
