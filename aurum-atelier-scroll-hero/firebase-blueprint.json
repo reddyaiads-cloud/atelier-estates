@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user role record used for server-verified authorization.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "staff", "customer"] },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Customer event booking inquiry. Contains zero payment fields; all confirmations are performed manually by the administrator.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^[0-9+\\-\\s()]{7,24}$" },
+        "eventDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "eventCategory": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "eventLocation": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "guests": { "type": "integer" },
+        "selectedServices": { "type": "array" },
+        "estimatedBudget": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "additionalRequirements": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "booked", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bookingId",
+        "customerName",
+        "customerPhone",
+        "eventDate",
+        "eventCategory",
+        "eventLocation",
+        "guests",
+        "selectedServices",
+        "estimatedBudget",
+        "additionalRequirements",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CalendarSlot": {
+      "title": "CalendarSlot",
+      "description": "Publicly readable event date availability status without customer PII.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["available", "booked", "pending", "unavailable"] },
+        "bookingId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "status", "bookingId", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Curated event portfolio showcase project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "date": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "workPerformed": { "type": "string", "maxLength": 1500 },
+        "materialsUsed": { "type": "string", "maxLength": 1200 },
+        "decorationsUsed": { "type": "string", "maxLength": 1200 },
+        "flowersUsed": { "type": "string", "maxLength": 1200 },
+        "tentArrangements": { "type": "string", "maxLength": 1200 },
+        "lightingArrangements": { "type": "string", "maxLength": 1200 },
+        "images": { "type": "array" },
+        "expenditure": { "type": "string", "maxLength": 80 },
+        "showExpenditure": { "type": "boolean" },
+        "visibility": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "projectId",
+        "title",
+        "category",
+        "date",
+        "location",
+        "description",
+        "images",
+        "visibility",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Editable event management service offering.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "shortTag": { "type": "string", "maxLength": 60 },
+        "startingPrice": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "details": { "type": "string", "maxLength": 2500 },
+        "deliverables": { "type": "array" },
+        "image": { "type": "string", "maxLength": 150000 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "name", "description", "image", "active", "updatedAt"]
+    },
+    "PricingItem": {
+      "title": "PricingItem",
+      "description": "Editable sample pricing catalogue line item.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "image": { "type": "string", "maxLength": 150000 },
+        "hourlyPrice": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "billingType": { "type": "string", "enum": ["hourly", "unit", "both"] },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "category", "itemName", "hourlyPrice", "unitPrice", "active", "updatedAt"]
+    },
+    "SiteContentDoc": {
+      "title": "SiteContentDoc",
+      "description": "Admin-managed showcase content for Before/After comparison and Bill Comparison.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "beforeImageUrl": { "type": "string", "maxLength": 350000 },
+        "afterImageUrl": { "type": "string", "maxLength": 350000 },
+        "beforeLabel": { "type": "string", "maxLength": 60 },
+        "afterLabel": { "type": "string", "maxLength": 60 },
+        "venueCaption": { "type": "string", "maxLength": 240 },
+        "otherProviderImageUrl": { "type": "string", "maxLength": 350000 },
+        "ourQuotationImageUrl": { "type": "string", "maxLength": 350000 },
+        "otherProviderTotal": { "type": "string", "maxLength": 80 },
+        "ourQuotationTotal": { "type": "string", "maxLength": 80 },
+        "otherProviderItems": { "type": "array" },
+        "ourQuotationItems": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docId", "updatedAt"]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Customer contact message submitted through the Contact section.",
+      "type": "object",
+      "properties": {
+        "inquiryId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 160 },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inquiryId", "name", "phone", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User role records protected from self-elevation."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role registry."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "Customer booking inquiries (PII restricted to admins only)."
+    },
+    "/calendar/{dateId}": {
+      "schema": { "$ref": "#/entities/CalendarSlot" },
+      "description": "Public safe calendar date statuses (no PII)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "Portfolio projects; public list restricted to visibility == true."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Editable event services; public list restricted to active == true."
+    },
+    "/pricing/{itemId}": {
+      "schema": { "$ref": "#/entities/PricingItem" },
+      "description": "Editable sample pricing catalogue; public list restricted to active == true."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContentDoc" },
+      "description": "Admin-managed Before/After and Bill Comparison showcase documents."
+    },
+    "/contactInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Customer contact inquiries; readable only by admins."
+    }
+  }
+}

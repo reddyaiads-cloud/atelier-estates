@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-espresso: #1B1410;
+  --color-walnut: #281E18;
+  --color-gold: #C59B43;
+  --color-cream: #FBF8F3;
+  --color-sand: #F2ECE1;
+  --color-parchment: #FFFFFF;
+  --color-taupe: #5C4E45;
+  --color-obsidian: #0E0B09;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FBF8F3;
+    color: #1B1410;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rich editorial stationery surfaces in Alabaster Cream, Royal Espresso, Obsidian & Antique Gold (zero gradients) */
+.studio-nav {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(27, 20, 16, 0.14);
+  box-shadow: 0 8px 24px -12px rgba(27, 20, 16, 0.16);
+}
+
+.studio-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(27, 20, 16, 0.12);
+  box-shadow: 0 8px 22px -12px rgba(27, 20, 16, 0.1);
+}
+
+.studio-dark-card {
+  background-color: #281E18;
+  border: 1px solid rgba(197, 155, 67, 0.34);
+  box-shadow: 0 14px 32px -14px rgba(14, 11, 9, 0.55);
+}
+
+/* Hide scrollbar cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Aurum & Atelier — Luxury Event Management",
+  "description": "Bespoke luxury wedding, stage, floral, lighting, tent house, and corporate event architecture by Vikramaditya Rao. Live availability calendar, interactive quotation calculator, and direct booking inquiry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

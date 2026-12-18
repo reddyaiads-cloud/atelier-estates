@@ -1,0 +1,7 @@
+
+node_modules
+dist
+.env
+
+.aistudio
+.gmp_cache

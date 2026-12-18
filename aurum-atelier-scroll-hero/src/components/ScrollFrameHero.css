@@ -1,0 +1,54 @@
+.ag-scroll-hero {
+  position: relative;
+  height: 500vh;
+  background: #24160f;
+  isolation: isolate;
+}
+
+.ag-scroll-hero__sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #24160f;
+}
+
+.ag-scroll-hero__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ag-scroll-hero__loading,
+.ag-scroll-hero__progress {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff8ed;
+  font: 500 11px/1.4 Arial, sans-serif;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 12px #000;
+}
+
+.ag-scroll-hero__loading { top: 50%; }
+.ag-scroll-hero__progress { top: 18px; }
+
+.ag-scroll-hero__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 56px 20px 34px;
+  color: #fff8ed;
+  background: linear-gradient(transparent, rgb(27 16 10 / 42%));
+  font: 500 11px/1.4 Arial, sans-serif;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-scroll-hero { height: 100vh; }
+}
