@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './ScrollFrameHero.css';
 
-const FRAME_COUNT = 139;
-const INITIAL_FRAMES = 30;
+const FRAME_COUNT = 300;
+const CACHE_LIMIT = 18;
 const framePath = (index: number) => `${import.meta.env.BASE_URL}frames/frame_${String(index).padStart(4, '0')}.jpg`;
 
 export function ScrollFrameHero() {
@@ -19,6 +19,8 @@ export function ScrollFrameHero() {
     const images: (HTMLImageElement | null)[] = Array(FRAME_COUNT).fill(null);
     const requests: (Promise<void> | null)[] = Array(FRAME_COUNT).fill(null);
     let loadedCount = 0;
+    const loadedIndices = new Set<number>();
+    let lastTarget = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const loadFrame = (index: number): Promise<void> => {
@@ -28,10 +30,15 @@ export function ScrollFrameHero() {
         const finish = (success: boolean) => {
           if (success && !cancelled) {
             images[index] = img;
-            loadedCount++;
-            setLoaded(loadedCount);
+            if (!loadedIndices.has(index)) {
+              loadedIndices.add(index);
+              loadedCount++;
+              setLoaded(loadedCount);
+            }
             if (index === 0) setReady(true);
           }
+          requests[index] = null;
+          if (success && !cancelled) trimCache();
           resolve();
         };
         img.onload = () => {
@@ -78,6 +85,36 @@ export function ScrollFrameHero() {
       return -1;
     };
 
+    const trimCache = () => {
+      const keep = new Set<number>();
+      for (let distance = 0; distance < CACHE_LIMIT; distance++) {
+        for (const candidate of [targetFrame - distance, targetFrame + distance]) {
+          if (candidate >= 0 && candidate < FRAME_COUNT && images[candidate]) keep.add(candidate);
+          if (keep.size >= CACHE_LIMIT) break;
+        }
+        if (keep.size >= CACHE_LIMIT) break;
+      }
+      images.forEach((img, index) => {
+        if (img && !keep.has(index) && !requests[index]) {
+          img.src = '';
+          images[index] = null;
+        }
+      });
+    };
+
+    const requestAroundTarget = () => {
+      void loadFrame(targetFrame);
+      const direction = targetFrame >= lastTarget ? 1 : -1;
+      lastTarget = targetFrame;
+      for (let distance = 1; distance <= 7; distance++) {
+        const ahead = targetFrame + direction * distance;
+        const behind = targetFrame - direction * distance;
+        if (ahead >= 0 && ahead < FRAME_COUNT) void loadFrame(ahead);
+        if (behind >= 0 && behind < FRAME_COUNT && distance <= 2) void loadFrame(behind);
+      }
+      trimCache();
+    };
+
     const onResize = () => {
       if (shownFrame >= 0) draw(shownFrame);
     };
@@ -88,7 +125,7 @@ export function ScrollFrameHero() {
       const travel = Math.max(1, section.offsetHeight - window.innerHeight);
       const progress = Math.max(0, Math.min(1, -section.getBoundingClientRect().top / travel));
       targetFrame = Math.round(progress * (FRAME_COUNT - 1));
-      if (!images[targetFrame]) void loadFrame(targetFrame);
+      requestAroundTarget();
     };
 
     const animate = () => {
@@ -104,19 +141,7 @@ export function ScrollFrameHero() {
 
     const preload = async () => {
       await loadFrame(0);
-      if (cancelled || reducedMotion) return;
-      // Get the opening seconds ready quickly, while leaving spare requests for
-      // whichever frame a fast swipe lands on.
-      await Promise.all(Array.from({ length: INITIAL_FRAMES - 1 }, (_, n) => loadFrame(n + 1)));
-      let next = INITIAL_FRAMES;
-      const worker = async () => {
-        while (!cancelled) {
-          const index = next++;
-          if (index >= FRAME_COUNT) return;
-          await loadFrame(index);
-        }
-      };
-      await Promise.all(Array.from({ length: 4 }, () => worker()));
+      if (!cancelled && !reducedMotion) requestAroundTarget();
     };
     void preload();
 
